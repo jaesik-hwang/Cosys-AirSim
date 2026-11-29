@@ -254,8 +254,10 @@ namespace airlib
             double sin_lat = sin(lat);
 
             //find magnetic colatitude
-            double mag_clat = acos(cos_lat * cos_MagPoleLat +
-                                   sin_lat * sin_MagPoleLat * cos(lon - MagPoleLon));
+            //lat and MagPoleLat are latitudes (not colatitudes), so the spherical law of cosines is
+            //cos(c) = sin(lat1) sin(lat2) + cos(lat1) cos(lat2) cos(dlon)
+            double mag_clat = acos(sin_lat * sin_MagPoleLat +
+                                   cos_lat * cos_MagPoleLat * cos(lon - MagPoleLon));
 
             //calculation of magnetic longitude is not needed but just in case if someone wants it
             //double mag_lon = asin(
