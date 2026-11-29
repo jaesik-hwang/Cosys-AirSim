@@ -169,6 +169,9 @@ public:
     // xsim: the simulation clock as seen inside the AirSim module. ClockFactory is a header-only
     // singleton, so another module that calls ClockFactory::get() gets its own (wall) clock.
     static uint64 getSimClockNanos();
+    // xsim: simulation speed relative to the configured one, changeable while running (see World::setSpeed).
+    virtual bool setSpeed(double speed) { unused(speed); return false; }
+    virtual double getSpeed() const { return 1.0; }
     virtual void continueForFrames(uint32_t frames);
 
     virtual void setWind(const msr::airlib::Vector3r& wind) const;

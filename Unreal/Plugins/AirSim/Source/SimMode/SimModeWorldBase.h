@@ -35,6 +35,8 @@ public:
     virtual void hold(bool is_held) override;
     virtual bool isHeld() const override;
     virtual void runFor(double seconds) override;
+    virtual bool setSpeed(double speed) override;
+    virtual double getSpeed() const override;
     virtual void continueForFrames(uint32_t frames) override;
 
     virtual void setWind(const msr::airlib::Vector3r& wind) const override;

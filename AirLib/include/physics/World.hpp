@@ -103,6 +103,7 @@ namespace airlib
         void startAsyncUpdator(uint64_t period)
         {
             //TODO: probably we shouldn't be passing around fixed period
+            base_period_ = period;
             executor_.initialize(std::bind(&World::worldUpdatorAsync, this, std::placeholders::_1), period);
             executor_.start();
         }
@@ -151,6 +152,34 @@ namespace airlib
             return held_;
         }
 
+        // xsim: simulation speed relative to the configured one, changeable while running.
+        // Same policy as the ClockSpeed setting of the multirotor mode: to go faster the loop runs
+        // more often with the same step (a larger step makes the vehicle unstable), to go slower
+        // the step shrinks.
+        bool setSpeed(double speed)
+        {
+            ClockBase* clock = ClockFactory::get();
+            if (speed <= 0 || base_period_ == 0 || clock->getStepSize() <= 0)
+                return false;
+            if (base_step_ == 0)
+                base_step_ = clock->getStepSize();
+            if (speed >= 1) {
+                clock->setStepSize(base_step_);
+                executor_.setPeriod(static_cast<uint64_t>(base_period_ / speed));
+            }
+            else {
+                clock->setStepSize(static_cast<TTimeDelta>(base_step_ * speed));
+                executor_.setPeriod(base_period_);
+            }
+            speed_ = speed;
+            return true;
+        }
+
+        double getSpeed() const
+        {
+            return speed_;
+        }
+
         // xsim: run for the given simulation time, then hold again. Does not block.
         void runFor(double seconds)
         {
@@ -197,6 +226,9 @@ namespace airlib
         std::unique_ptr<PhysicsEngineBase> physics_engine_ = nullptr;
         common_utils::ScheduledExecutor executor_;
         std::atomic_bool held_{ false };
+        uint64_t base_period_ = 0;
+        TTimeDelta base_step_ = 0;
+        std::atomic<double> speed_{ 1.0 };
         std::atomic<TTimePoint> run_until_{ 0 };
     };
 }

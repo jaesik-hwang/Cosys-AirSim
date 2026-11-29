@@ -48,6 +48,17 @@ namespace airlib
             return elapsed;
         }
 
+        // xsim: step size of a steppable clock. Clocks that follow the wall clock return 0 / false.
+        virtual TTimeDelta getStepSize() const
+        {
+            return 0;
+        }
+        virtual bool setStepSize(TTimeDelta step)
+        {
+            unused(step);
+            return false;
+        }
+
         virtual TTimePoint stepBy(TTimeDelta amount)
         {
             unused(amount);

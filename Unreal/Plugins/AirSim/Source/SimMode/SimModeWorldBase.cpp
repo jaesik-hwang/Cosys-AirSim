@@ -113,6 +113,16 @@ void ASimModeWorldBase::runFor(double seconds)
     physics_world_->runFor(seconds);
 }
 
+bool ASimModeWorldBase::setSpeed(double speed)
+{
+    return physics_world_->setSpeed(speed);
+}
+
+double ASimModeWorldBase::getSpeed() const
+{
+    return physics_world_->getSpeed();
+}
+
 void ASimModeWorldBase::continueForTime(double seconds)
 {
     int64 start_frame_number = UKismetSystemLibrary::GetFrameCount();

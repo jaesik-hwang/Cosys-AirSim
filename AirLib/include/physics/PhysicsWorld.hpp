@@ -117,6 +117,16 @@ namespace airlib
             world_.runFor(seconds);
         }
 
+        bool setSpeed(double speed)
+        {
+            return world_.setSpeed(speed);
+        }
+
+        double getSpeed() const
+        {
+            return world_.getSpeed();
+        }
+
         void continueForFrames(uint32_t frames)
         {
             world_.continueForFrames(frames);

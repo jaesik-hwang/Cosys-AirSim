@@ -52,6 +52,12 @@ public:
         th_ = std::thread(&ScheduledExecutor::executorLoop, this);
     }
 
+    // xsim: change the loop period while running
+    void setPeriod(uint64_t period_nanos)
+    {
+        period_nanos_ = period_nanos;
+    }
+
     void pause(bool is_paused)
     {
         paused_ = is_paused;
@@ -222,7 +228,7 @@ private:
     }
 
 private:
-    uint64_t period_nanos_;
+    std::atomic<uint64_t> period_nanos_;
     std::thread th_;
     std::function<bool(uint64_t)> callback_;
     bool is_first_period_;

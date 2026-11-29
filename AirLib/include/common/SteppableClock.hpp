@@ -44,9 +44,16 @@ namespace airlib
             return current_;
         }
 
-        TTimeDelta getStepSize() const
+        virtual TTimeDelta getStepSize() const override
         {
             return step_;
+        }
+
+        // xsim: change the step while running
+        virtual bool setStepSize(TTimeDelta step) override
+        {
+            step_ = step;
+            return true;
         }
 
         virtual TTimePoint nowNanos() const override
@@ -63,7 +70,7 @@ namespace airlib
         std::atomic<TTimePoint> current_;
         std::atomic<TTimePoint> start_;
 
-        TTimeDelta step_;
+        std::atomic<TTimeDelta> step_;
     };
 }
 } //namespace
