@@ -1467,6 +1467,11 @@ bool ASimModeBase::isPaused() const
     return UGameplayStatics::IsGamePaused(this->GetWorld());
 }
 
+uint64 ASimModeBase::getSimClockNanos()
+{
+    return static_cast<uint64>(msr::airlib::ClockFactory::get()->nowNanos());
+}
+
 void ASimModeBase::pause(bool is_paused)
 {
     UGameplayStatics::SetGamePaused(this->GetWorld(), is_paused);

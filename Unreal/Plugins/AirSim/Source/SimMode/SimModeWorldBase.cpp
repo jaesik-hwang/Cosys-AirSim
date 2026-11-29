@@ -98,6 +98,21 @@ void ASimModeWorldBase::pause(bool is_paused)
     ASimModeBase::pause(is_paused);
 }
 
+void ASimModeWorldBase::hold(bool is_held)
+{
+    physics_world_->hold(is_held);
+}
+
+bool ASimModeWorldBase::isHeld() const
+{
+    return physics_world_->isHeld();
+}
+
+void ASimModeWorldBase::runFor(double seconds)
+{
+    physics_world_->runFor(seconds);
+}
+
 void ASimModeWorldBase::continueForTime(double seconds)
 {
     int64 start_frame_number = UKismetSystemLibrary::GetFrameCount();

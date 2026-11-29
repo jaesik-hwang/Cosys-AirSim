@@ -4,6 +4,7 @@
 #ifndef airsim_core_World_hpp
 #define airsim_core_World_hpp
 
+#include <atomic>
 #include <functional>
 #include "common/Common.hpp"
 #include "common/UpdatableContainer.hpp"
@@ -42,7 +43,17 @@ namespace airlib
 
         virtual void update(float delta = 0) override
         {
+            // xsim: hold requested by the user. Nothing advances, including the simulation clock.
+            // The lockstep code pauses and resumes the executor on every step, so a user pause
+            // cannot live there; it is checked here instead.
+            if (held_)
+                return;
+
             ClockFactory::get()->step();
+            if (run_until_ > 0 && ClockFactory::get()->nowNanos() >= run_until_) {
+                run_until_ = 0;
+                held_ = true;
+            }
 
             //first update our objects
             UpdatableContainer::update(delta);
@@ -128,6 +139,25 @@ namespace airlib
             executor_.pauseForTime(seconds);
         }
 
+        // xsim: hold / release the whole simulation (works together with PX4 lockstep).
+        void hold(bool is_held)
+        {
+            run_until_ = 0;
+            held_ = is_held;
+        }
+
+        bool isHeld() const
+        {
+            return held_;
+        }
+
+        // xsim: run for the given simulation time, then hold again. Does not block.
+        void runFor(double seconds)
+        {
+            run_until_ = ClockFactory::get()->nowNanos() + static_cast<TTimePoint>(seconds * 1E9);
+            held_ = false;
+        }
+
         void continueForTime(double seconds)
         {
             executor_.continueForTime(seconds);
@@ -166,6 +196,8 @@ namespace airlib
     private:
         std::unique_ptr<PhysicsEngineBase> physics_engine_ = nullptr;
         common_utils::ScheduledExecutor executor_;
+        std::atomic_bool held_{ false };
+        std::atomic<TTimePoint> run_until_{ 0 };
     };
 }
 } //namespace

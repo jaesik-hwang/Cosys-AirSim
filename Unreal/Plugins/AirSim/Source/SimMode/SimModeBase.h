@@ -162,6 +162,13 @@ public:
     virtual bool isPaused() const;
     virtual void pause(bool is_paused);
     virtual void continueForTime(double seconds);
+    // xsim: hold / release the simulation without touching the game pause state (see World::hold).
+    virtual void hold(bool is_held) { unused(is_held); }
+    virtual bool isHeld() const { return false; }
+    virtual void runFor(double seconds) { unused(seconds); }
+    // xsim: the simulation clock as seen inside the AirSim module. ClockFactory is a header-only
+    // singleton, so another module that calls ClockFactory::get() gets its own (wall) clock.
+    static uint64 getSimClockNanos();
     virtual void continueForFrames(uint32_t frames);
 
     virtual void setWind(const msr::airlib::Vector3r& wind) const;

@@ -32,6 +32,9 @@ public:
     virtual bool isPaused() const override;
     virtual void pause(bool is_paused) override;
     virtual void continueForTime(double seconds) override;
+    virtual void hold(bool is_held) override;
+    virtual bool isHeld() const override;
+    virtual void runFor(double seconds) override;
     virtual void continueForFrames(uint32_t frames) override;
 
     virtual void setWind(const msr::airlib::Vector3r& wind) const override;

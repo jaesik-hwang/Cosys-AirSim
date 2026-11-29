@@ -101,6 +101,22 @@ namespace airlib
             world_.continueForTime(seconds);
         }
 
+        // xsim: see World::hold
+        void hold(bool is_held)
+        {
+            world_.hold(is_held);
+        }
+
+        bool isHeld() const
+        {
+            return world_.isHeld();
+        }
+
+        void runFor(double seconds)
+        {
+            world_.runFor(seconds);
+        }
+
         void continueForFrames(uint32_t frames)
         {
             world_.continueForFrames(frames);
